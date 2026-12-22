@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=9e152d3c-bb18-4e87-9209-f4a41d260a55
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conectores do Claude</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --azul: #0057B8;
+            --laranja: #FF6B2B;
+            --rosa: #FF3E8A;
+            --branco: #FFFFFF;
+            --quase: #F4F6F9;
+            --tinta: #16202E;
+            --mute: #6B7686;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background: linear-gradient(135deg, var(--quase) 0%, var(--branco) 100%);
+            color: var(--tinta);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .wrap { max-width: 1140px; margin: 0 auto; padding: 40px 20px 80px; }
+
+        .header {
+            margin-bottom: 40px;
+        }
+
+        .kicker {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 13px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--laranja);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .tracos {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tracos span {
+            width: 40px;
+            height: 5px;
+            border-radius: 999px;
+        }
+
+        .tracos span:nth-child(1) { background: var(--azul); }
+        .tracos span:nth-child(2) { background: var(--laranja); }
+        .tracos span:nth-child(3) { background: var(--rosa); }
+
+        h1 {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 16px;
+            line-height: 1.1;
+        }
+
+        .lead {
+            font-size: 18px;
+            color: var(--mute);
+            max-width: 700px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .note {
+            background: linear-gradient(135deg, rgba(255, 107, 43, 0.08), rgba(255, 62, 138, 0.08));
+            border-left: 4px solid var(--laranja);
+            border-radius: 10px;
+            padding: 16px 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .note b {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 11px;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            color: var(--laranja);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        #q {
+            width: 100%;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            padding: 14px 16px;
+            border: 2px solid var(--quase);
+            border-radius: 10px;
+            background: var(--branco);
+            outline: none;
+            transition: all .2s;
+        }
+
+        #q:focus {
+            border-color: var(--laranja);
+            box-shadow: 0 0 0 3px rgba(255, 107, 43, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all .2s;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        #toggle {
+            background: linear-gradient(135deg, var(--azul), var(--laranja));
+            color: white;
+            min-width: 140px;
+        }
+
+        #toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 87, 184, 0.2);
+        }
+
+        .count {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 13px;
+            color: var(--mute);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .cat-card {
+            background: var(--branco);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(22, 32, 46, .08);
+            transition: all .3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cat-card.hidden {
+            display: none;
+        }
+
+        .cat-card:hover {
+            box-shadow: 0 8px 24px rgba(22, 32, 46, .12);
+            transform: translateY(-4px);
+        }
+
+        .cat-header {
+            padding: 20px;
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: linear-gradient(90deg, var(--quase), var(--branco));
+            border-left: 5px solid var(--azul);
+            transition: background .2s;
+        }
+
+        .cat-header.k1 { border-left-color: var(--laranja); }
+        .cat-header.k2 { border-left-color: var(--rosa); }
+
+        .cat-header:hover {
+            background: var(--quase);
+        }
+
+        .cat-icon {
+            font-size: 28px;
+            min-width: 28px;
+        }
+
+        .cat-info {
+            flex: 1;
+        }
+
+        .cat-name {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--tinta);
+            margin-bottom: 4px;
+        }
+
+        .cat-badge {
+            display: inline-block;
+            background: rgba(255, 107, 43, 0.15);
+            color: var(--laranja);
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .cat-toggle {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: var(--quase);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--laranja);
+            font-size: 14px;
+            transition: transform .3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            flex-shrink: 0;
+        }
+
+        .cat-card.open .cat-toggle {
+            transform: rotate(90deg);
+        }
+
+        .cat-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height .4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .cat-card.open .cat-content {
+            max-height: 2000px;
+        }
+
+        .conectores-list {
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .conector {
+            background: var(--quase);
+            padding: 14px 16px;
+            border-radius: 8px;
+            border-left: 3px solid var(--azul);
+            transition: all .2s;
+            display: none;
+        }
+
+        .conector.visible {
+            display: block;
+            animation: slideIn .3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .conector.c0 { border-left-color: var(--azul); }
+        .conector.c1 { border-left-color: var(--laranja); }
+        .conector.c2 { border-left-color: var(--rosa); }
+
+        .conector:hover {
+            background: rgba(0, 87, 184, 0.08);
+            transform: translateX(4px);
+        }
+
+        .conector-nome {
+            font-family: 'Chakra Petch', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--tinta);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .conector-links {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .link-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            background: rgba(0, 87, 184, 0.12);
+            border-radius: 4px;
+            color: var(--azul);
+            text-decoration: none;
+            font-size: 12px;
+            transition: all .2s;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+        }
+
+        .link-btn:hover {
+            background: var(--azul);
+            color: white;
+            transform: scale(1.15);
+        }
+
+        .conector-desc {
+            font-size: 13px;
+            color: var(--mute);
+            line-height: 1.6;
+        }
+
+        .badge-pop {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--laranja), var(--rosa));
+            color: white;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .empty {
+            display: none;
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--mute);
+        }
+
+        .empty h3 {
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 22px;
+            color: var(--tinta);
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--mute);
+            font-size: 13px;
+            border-top: 1px solid var(--quase);
+            margin-top: 60px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 36px; }
+            .categories { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; align-items: stretch; }
+            .search-wrapper { min-width: auto; }
+            .btn-group { width: 100%; }
+            #toggle { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="header">
+            <div class="kicker">Conectores disponíveis</div>
+            <div class="tracos">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <h1>Conectores do Claude</h1>
+            <p class="lead">Uma seleção dos conectores mais úteis e curados, por categoria. Explore, busque ou abra cada uma.</p>
+            <div class="note">
+                <b>Como usar</b>
+                Abra a categoria que tem a ver com o seu dia a dia, ou busque uma palavra (email, cliente, vídeo, viagem, contrato). Achou? Ative no Cowork, em Personalizar e Conectores. Ligue só de fonte confiável, porque o conector dá acesso aos seus dados.
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-wrapper">
+                <input type="text" id="q" placeholder="Busque por: email, cliente, vídeo, viagem, contrato...">
+            </div>
+            <div class="btn-group">
+                <button id="toggle">Abrir tudo</button>
+            </div>
+        </div>
+
+        <div style="margin-top: 24px; text-align: center;">
+            <span class="count" id="count">206 conectores em 28 categorias</span>
+        </div>
+
+        <div class="categories" id="dir" style="margin-top: 30px;"></div>
+        <div class="empty" id="empty">
+            <h3>Nada encontrado</h3>
+            <p>Tente outra palavra-chave</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        206 conectores curados em 28 categorias · @moniquetecnologia
+    </div>
+
+    <script>
+        const links = {
+            "Gmail": "https://mail.google.com",
+            "Microsoft 365": "https://www.microsoft.com/microsoft-365",
+            "Slack": "https://slack.com",
+            "Superhuman": "https://superhuman.com",
+            "Front": "https://frontapp.com",
+            "Brevo": "https://www.brevo.com",
+            "Twilio": "https://www.twilio.com",
+            "Google Agenda": "https://calendar.google.com",
+            "Calendly": "https://calendly.com",
+            "Zoom": "https://zoom.us",
+            "Otter.ai": "https://otter.ai",
+            "Fireflies": "https://fireflies.ai",
+            "Granola": "https://granola.ai",
+            "Fathom": "https://fathom.video",
+            "tldv": "https://tldv.io",
+            "Read AI": "https://read.ai",
+            "Krisp": "https://krisp.ai",
+            "Google Drive": "https://drive.google.com",
+            "Dropbox": "https://www.dropbox.com",
+            "Box": "https://www.box.com",
+            "Egnyte": "https://www.egnyte.com",
+            "Notion": "https://notion.so",
+            "Craft": "https://www.craft.do",
+            "Readwise": "https://readwise.io",
+            "Mem": "https://mem.ai",
+            "Guru": "https://www.getguru.com",
+            "Goodnotes": "https://www.goodnotes.com",
+            "Jira e Confluence": "https://www.atlassian.com/software/jira",
+            "Asana": "https://asana.com",
+            "monday.com": "https://monday.com",
+            "ClickUp": "https://clickup.com",
+            "Trello": "https://trello.com",
+            "Linear": "https://linear.app",
+            "Todoist": "https://todoist.com",
+            "Smartsheet": "https://www.smartsheet.com",
+            "Wrike": "https://www.wrike.com",
+            "Teamwork": "https://www.teamwork.com",
+            "Canva": "https://canva.com",
+            "Figma": "https://figma.com",
+            "Adobe": "https://www.adobe.com",
+            "Gamma": "https://gamma.app",
+            "Miro": "https://miro.com",
+            "Lucid": "https://lucid.app",
+            "Excalidraw": "https://excalidraw.com",
+            "tldraw": "https://tldraw.com",
+            "Whimsical": "https://whimsical.com",
+            "Mermaid": "https://mermaid.js.org",
+            "BioRender": "https://www.biorender.com",
+            "Frontify": "https://www.frontify.com",
+            "SketchUp": "https://www.sketchup.com",
+            "draw.io": "https://draw.io",
+            "Eraser": "https://eraser.io",
+            "ElevenLabs": "https://elevenlabs.io",
+            "HeyGen": "https://heygen.com",
+            "Descript": "https://www.descript.com",
+            "Shutterstock": "https://www.shutterstock.com",
+            "Cloudinary": "https://cloudinary.com",
+            "Semrush": "https://semrush.com",
+            "Ahrefs": "https://ahrefs.com",
+            "Ubersuggest": "https://ubersuggest.com",
+            "Mailchimp": "https://mailchimp.com",
+            "Klaviyo": "https://www.klaviyo.com",
+            "ActiveCampaign": "https://www.activecampaign.com",
+            "Meltwater": "https://www.meltwater.com",
+            "Similarweb": "https://www.similarweb.com",
+            "Bitly": "https://bitly.com",
+            "Windsor.ai": "https://windsor.ai",
+            "SE Ranking": "https://www.seranking.com",
+            "Supermetrics": "https://supermetrics.com",
+            "HubSpot": "https://www.hubspot.com",
+            "Clay": "https://clay.com",
+            "Salesforce": "https://www.salesforce.com",
+            "Apollo.io": "https://apollo.io",
+            "Attio": "https://attio.com",
+            "Close": "https://close.com",
+            "Intercom": "https://www.intercom.com",
+            "ZoomInfo": "https://www.zoominfo.com",
+            "Gong": "https://www.gong.io",
+            "Lusha": "https://www.lusha.com",
+            "Affinity": "https://www.affinity.co",
+            "Salesloft": "https://www.salesloft.com",
+            "Day AI": "https://www.dayllm.com",
+            "Stripe": "https://stripe.com",
+            "PayPal": "https://www.paypal.com",
+            "QuickBooks": "https://quickbooks.intuit.com",
+            "Xero": "https://www.xero.com",
+            "Square": "https://squareup.com",
+            "Mercury": "https://mercury.com",
+            "Ramp": "https://ramp.com",
+            "Brex": "https://www.brex.com",
+            "Expensify": "https://www.expensify.com",
+            "Qonto": "https://qonto.com",
+            "Digits": "https://www.digits.com",
+            "Razorpay": "https://razorpay.com",
+            "GoCardless": "https://gocardless.com",
+            "Carta": "https://carta.com",
+            "Airtable": "https://airtable.com",
+            "Supabase": "https://supabase.com",
+            "Google BigQuery": "https://cloud.google.com/bigquery",
+            "Snowflake": "https://www.snowflake.com",
+            "Databricks": "https://www.databricks.com",
+            "Metabase": "https://www.metabase.com",
+            "Tableau": "https://www.tableau.com",
+            "Sigma": "https://www.sigmacomputing.com",
+            "Mixpanel": "https://mixpanel.com",
+            "PostHog": "https://posthog.com",
+            "ClickHouse": "https://clickhouse.com",
+            "MotherDuck": "https://motherduck.com",
+            "Hex": "https://hex.tech",
+            "Vercel": "https://vercel.com",
+            "Netlify": "https://netlify.com",
+            "Replit": "https://replit.com",
+            "Lovable": "https://lovable.dev",
+            "v0": "https://v0.dev",
+            "WordPress.com": "https://wordpress.com",
+            "Wix": "https://www.wix.com",
+            "Webflow": "https://webflow.com",
+            "Sentry": "https://sentry.io",
+            "Cloudflare": "https://www.cloudflare.com",
+            "Railway": "https://railway.app",
+            "Render": "https://render.com",
+            "Base44": "https://www.base44.io",
+            "Postman": "https://www.postman.com",
+            "Stack Overflow": "https://stackoverflow.com",
+            "Zapier": "https://zapier.com",
+            "Make": "https://www.make.com",
+            "n8n": "https://n8n.io",
+            "IFTTT": "https://ifttt.com",
+            "Workato": "https://www.workato.com",
+            "Gorgias": "https://www.gorgias.com",
+            "Freshservice": "https://freshservice.com",
+            "PagerDuty": "https://www.pagerduty.com",
+            "ServiceNow": "https://www.servicenow.com",
+            "DevRev": "https://devrev.ai",
+            "Pylon": "https://www.pylon.ai",
+            "Indeed": "https://www.indeed.com",
+            "ZipRecruiter": "https://www.ziprecruiter.com",
+            "Ashby": "https://www.ashby.com",
+            "Workable": "https://www.workable.com",
+            "Gusto": "https://gusto.com",
+            "Deel": "https://www.deel.com",
+            "Teamtailor": "https://www.teamtailor.com",
+            "Remote.com": "https://remote.com",
+            "Lattice": "https://www.lattice.com",
+            "Visier": "https://www.visier.com",
+            "Harvey": "https://www.harvey.ai",
+            "CoCounsel": "https://cocounsel.thomsonreuters.com",
+            "LegalZoom": "https://www.legalzoom.com",
+            "CourtListener": "https://www.courtlistener.com",
+            "Everlaw": "https://www.everlaw.com",
+            "PubMed": "https://pubmed.ncbi.nlm.nih.gov",
+            "Consensus": "https://consensus.app",
+            "Elicit": "https://elicit.org",
+            "Wolfram": "https://www.wolfram.com",
+            "Scholar Gateway": "https://scholar.google.com",
+            "ClinicalTrials": "https://clinicaltrials.gov",
+            "Scite": "https://scite.ai",
+            "alphaXiv": "https://arxiv.org",
+            "Typeform": "https://typeform.com",
+            "Jotform": "https://www.jotform.com",
+            "SurveyMonkey": "https://www.surveymonkey.com",
+            "Tally": "https://tally.so",
+            "DocuSign": "https://www.docusign.com",
+            "PandaDoc": "https://www.pandadoc.com",
+            "SignNow": "https://www.signnow.com",
+            "Lumin": "https://www.lumin.rocks",
+            "Booking.com": "https://www.booking.com",
+            "Expedia": "https://www.expedia.com",
+            "Kiwi.com": "https://www.kiwi.com",
+            "Tripadvisor": "https://www.tripadvisor.com",
+            "Trivago": "https://www.trivago.com",
+            "Turkish Airlines": "https://www.turkishairlines.com",
+            "Viator": "https://www.viator.com",
+            "Otto Travel": "https://www.ottomotion.com",
+            "Ryanair": "https://www.ryanair.com",
+            "lastminute.com": "https://www.lastminute.com",
+            "Uber": "https://www.uber.com",
+            "Uber Eats": "https://www.ubereats.com",
+            "Instacart": "https://www.instacart.com",
+            "Zomato": "https://www.zomato.com",
+            "Glovo": "https://glovoapp.com",
+            "Resy": "https://resy.com",
+            "Taskrabbit": "https://www.taskrabbit.com",
+            "Thumbtack": "https://www.thumbtack.com",
+            "AllTrails": "https://www.alltrails.com",
+            "Spotify": "https://www.spotify.com",
+            "Audible": "https://www.audible.com",
+            "Splice": "https://splice.com",
+            "StubHub": "https://www.stubhub.com",
+            "Strava": "https://www.strava.com",
+            "Melon": "https://www.melonapp.com",
+            "Malwarebytes": "https://www.malwarebytes.com",
+            "Norton": "https://www.norton.com",
+            "Have I Been Pwned": "https://haveibeenpwned.com",
+            "TomTom Maps": "https://www.tomtom.com",
+            "Felt Maps": "https://felt.com",
+            "Exa": "https://exa.ai",
+            "Tavily": "https://tavily.com",
+            "Firecrawl": "https://www.firecrawl.dev",
+            "Nimble": "https://nimble.com",
+            "DeepL": "https://www.deepl.com",
+            "Shopify": "https://www.shopify.com",
+            "Helium 10": "https://www.helium10.com",
+            "Udemy Business": "https://business.udemy.com",
+            "Coursera": "https://www.coursera.org",
+            "O'Reilly": "https://www.oreilly.com"
+        };
+
+        const dados = {
+            "Email e comunicação": {
+                color: "k0",
+                emoji: "💬",
+                items: [
+                    { n: "Gmail", d: "Buscar emails por assunto ou remetente, resumir threads longas com contexto e rascunhar respostas dentro do Claude usando sua conta Google", p: 1 },
+                    { n: "Microsoft 365", d: "Integrar emails, arquivos do OneDrive, reuniões do Teams e documentos do SharePoint tudo junto no Claude", p: 1 },
+                    { n: "Slack", d: "Buscar mensagens em canais específicos, resumir conversas para contexto rápido e mandar recados direto pro Claude", p: 1 },
+                    { n: "Superhuman", d: "Email premium: buscar rápido, ver contexto de quem respondeu e rascunhar dentro do fluxo" },
+                    { n: "Front", d: "Caixa de entrada compartilhada para times de atendimento, com histórico completo de cada cliente" },
+                    { n: "Brevo", d: "Analisar campanhas de email marketing, ver taxa de abertura/clique e criar rascunhos de novas campanhas" },
+                    { n: "Twilio", d: "Enviar SMS e WhatsApp automáticos a partir do Claude, ideal para confirmações e alertas" }
+                ]
+            },
+            "Agenda e reuniões": {
+                color: "k1",
+                emoji: "📅",
+                items: [
+                    { n: "Google Agenda", d: "Ver sua agenda completa, criar eventos e blocos de tempo, achar horários livres para reuniões", p: 1 },
+                    { n: "Calendly", d: "Agendar reuniões sem troca de emails: o Claude vê seus horários disponíveis e cria o link de agendamento", p: 1 },
+                    { n: "Zoom", d: "Buscar reuniões passadas, resumir transcrições e agir sobre action items gravados" },
+                    { n: "Otter.ai", d: "Transcrever reuniões automaticamente com timestamps e resumir pontos principais" },
+                    { n: "Fireflies", d: "Gravar, transcrever e extrair insights de reuniões: quem falou quando, tópicos, action items" },
+                    { n: "Granola", d: "Bloco de notas inteligente: tira notas, conecta com calendário e agenda follow-ups automático" },
+                    { n: "Fathom", d: "Notas e transcrições de reunião que ficam salvas no Claude para rever depois" },
+                    { n: "tldv", d: "Transcrições e resumos de qualquer reunião (Meet, Zoom, Teams) com IA" },
+                    { n: "Read AI", d: "Trazer contexto completo de suas reuniões pro Claude ver o que foi discutido" },
+                    { n: "Krisp", d: "Transcrição automática de reuniões em tempo real com contexto de quem falou quando" }
+                ]
+            },
+            "Arquivos e nuvem": {
+                color: "k2",
+                emoji: "☁️",
+                items: [
+                    { n: "Google Drive", d: "Buscar documentos, planilhas e PDFs, ler conteúdo e organizar pastas tudo pelo Claude", p: 1 },
+                    { n: "Dropbox", d: "Achar arquivos mesmo que desorganizados, ler conteúdo e organizar em pastas" },
+                    { n: "Box", d: "Buscar arquivos seguros e tirar insights do conteúdo (resumo de PDFs, análise de documentos)" },
+                    { n: "Egnyte", d: "Acessar arquivo de forma segura e analisar conteúdo com controle de permissões" }
+                ]
+            },
+            "Notas e conhecimento": {
+                color: "k0",
+                emoji: "📝",
+                items: [
+                    { n: "Notion", d: "Criar páginas, tabelas e bancos de dados, organizar tudo por comando do Claude com templates", p: 1 },
+                    { n: "Craft", d: "Notas e segundo cérebro onde você escreve ideias, o Claude ajuda a estruturar e expandir" },
+                    { n: "Readwise", d: "Salvar highlights de livros/artigos, ler e revisar tudo o que você marcou pra aprender" },
+                    { n: "Mem", d: "Caderno de IA: escrever tudo que passa pela cabeça e o Claude organiza e conecta ideias" },
+                    { n: "Guru", d: "Buscar informações da base de conhecimento da sua empresa, documentação de processos" },
+                    { n: "Goodnotes", d: "Transformar suas anotações escritas à mão em documentos digitais estruturados" }
+                ]
+            },
+            "Projetos e tarefas": {
+                color: "k1",
+                emoji: "✅",
+                items: [
+                    { n: "Jira e Confluence", d: "Gerenciar tarefas por sprint, documentação de projetos e ver status de desenvolvimento", p: 1 },
+                    { n: "Asana", d: "Coordenar tarefas, projetos, metas e dependências do time tudo visualizado", p: 1 },
+                    { n: "monday.com", d: "Gerenciar projetos com quadros visuais tipo Kanban, Gantt e timeline de entrega" },
+                    { n: "ClickUp", d: "Gestão completa: tarefas, projetos, documentos e automações tudo em um lugar" },
+                    { n: "Trello", d: "Criar cartões e organizar quadros Kanban para fluxos simples de trabalho" },
+                    { n: "Linear", d: "Gerenciar issues de produto e desenvolvimento de software com velocidade" },
+                    { n: "Todoist", d: "Criar e gerenciar suas tarefas pessoais com prioridades e datas" },
+                    { n: "Smartsheet", d: "Planilhas e projetos com automação, tipo Excel mas com gerenciamento de projeto" },
+                    { n: "Wrike", d: "Gerenciar agências e múltiplos projetos, ver timeline e quem tá fazendo o quê" },
+                    { n: "Teamwork", d: "Buscar, criar e gerir projetos de clientes com documentação e tempo gasto" }
+                ]
+            },
+            "Design e criação": {
+                color: "k2",
+                emoji: "🎨",
+                items: [
+                    { n: "Canva", d: "Gerar designs do zero, editar templates existentes e exportar em qualidade pro apresentação ou redes", p: 1 },
+                    { n: "Figma", d: "Gerar diagramas, componentes de interface e até código a partir do design que você criou", p: 1 },
+                    { n: "Adobe", d: "Criar e entregar trabalho com Photoshop, Illustrator e InDesign via Claude" },
+                    { n: "Gamma", d: "Criar apresentações e sites com IA: escreve o prompt, gera o design pronto" },
+                    { n: "Miro", d: "Criar e acessar quadros brancos infinitos: brainstorm, mapas mentais, fluxogramas" },
+                    { n: "Lucid", d: "Diagramas profissionais e alinhamento de time em um só lugar visual" },
+                    { n: "Excalidraw", d: "Diagramas com cara de desenhado à mão: wireframes, fluxogramas, arquitetura" },
+                    { n: "tldraw", d: "Desenhar e diagramar junto com o Claude em tempo real, estilo quadro branco" },
+                    { n: "Whimsical", d: "Fluxogramas, mapas mentais, wireframes e documentação tudo visual" },
+                    { n: "Mermaid", d: "Gerar diagramas a partir de texto: gráficos de dependência, timelines, flowcharts" },
+                    { n: "BioRender", d: "Criar figuras científicas profissionais para papers e apresentações" },
+                    { n: "Frontify", d: "Acessar sua marca (logo, cores, fonts) e templates pra manter consistência" },
+                    { n: "SketchUp", d: "Criar e iterar modelos 3D: arquitetura, interiores, product design" },
+                    { n: "draw.io", d: "Criar diagramas no chat e editar visualmente: simples mas poderoso" },
+                    { n: "Eraser", d: "Gerar e atualizar diagramas de engenharia e documentação técnica" }
+                ]
+            },
+            "Vídeo, áudio e voz": {
+                color: "k0",
+                emoji: "🎥",
+                items: [
+                    { n: "ElevenLabs", d: "Gerar narração em português ou inglês com vozes realistas e naturalidade", p: 1 },
+                    { n: "HeyGen", d: "Criar vídeos de apresentação com slides animados a partir de um prompt de texto" },
+                    { n: "Descript", d: "Editar vídeo e áudio por comando: mudar frase, remover pausas, adicionar trilha sonora" },
+                    { n: "Shutterstock", d: "Achar imagens, vídeos e áudio de banco pra adicionar no seu projeto" },
+                    { n: "Cloudinary", d: "Gerenciar, transformar e otimizar imagens e vídeos: resize, crop, filtros" }
+                ]
+            },
+            "Marketing e SEO": {
+                color: "k1",
+                emoji: "📊",
+                items: [
+                    { n: "Semrush", d: "SEO completo: palavras-chave, análise de concorrentes, rankings e estratégia de conteúdo", p: 1 },
+                    { n: "Ahrefs", d: "SEO e análise profunda de busca: backlinks, keywords, oportunidades de conteúdo" },
+                    { n: "Ubersuggest", d: "Análise rápida: palavras-chave, concorrentes que estão ranqueando, backlinks" },
+                    { n: "Mailchimp", d: "Criar campanhas de email marketing, ver taxa de abertura/clique e A/B test" },
+                    { n: "Klaviyo", d: "Email e automação pro e-commerce: recover cart abandonado, recomendação de produtos" },
+                    { n: "ActiveCampaign", d: "Automação de marketing: disparar emails com base em comportamento do usuário" },
+                    { n: "Meltwater", d: "Monitorar o que as pessoas falam sobre sua marca nas redes sociais e notícias" },
+                    { n: "Similarweb", d: "Dados de tráfego da web: quanto tráfego seus concorrentes têm, de onde vem" },
+                    { n: "Bitly", d: "Encurtar links, gerar QR codes e rastrear quantas pessoas clicaram" },
+                    { n: "Windsor.ai", d: "Conectar dados de Meta, Google Ads e outras plataformas de mídia em um dashboard" },
+                    { n: "SE Ranking", d: "SEO tudo em um: keywords, rankings, inteligência de busca, competitor analysis" },
+                    { n: "Supermetrics", d: "Integrar dados de Google Ads, Meta, TikTok e outros em relatórios unificados" }
+                ]
+            },
+            "CRM e vendas": {
+                color: "k2",
+                emoji: "💼",
+                items: [
+                    { n: "HubSpot", d: "CRM com contexto do cliente pra cada email, ligação e negócio: histórico completo", p: 1 },
+                    { n: "Clay", d: "Achar e enriquecer empresas e contatos B2B sozinho: nome, email, telefone, cargo", p: 1 },
+                    { n: "Salesforce", d: "CRM enterprise: vendas, forecast de pipeline, previsão de receita" },
+                    { n: "Apollo.io", d: "Achar compradores certos, enriquecer contatos e até agendar reuniões automático" },
+                    { n: "Attio", d: "Buscar contatos e negócios no CRM, atualizar pipeline, fechar deals" },
+                    { n: "Close", d: "Acessar dados de vendas em tempo real: ligações, emails, negócios e forecast" },
+                    { n: "Intercom", d: "Dados do cliente pra um atendimento melhor: histórico de conversa e comportamento" },
+                    { n: "ZoomInfo", d: "Enriquecer contatos e contas B2B com informações completas: empresa, cargo, email" },
+                    { n: "Gong", d: "Insights de ligações e reuniões: quem ganhou/perdeu, por que, o que funcionou" },
+                    { n: "Lusha", d: "Achar contatos e empresas B2B: email, telefone, LinkedIn, tudo atualizado" },
+                    { n: "Affinity", d: "Buscar, atualizar e preparar negócios: relacionamento com VCs, investidores" },
+                    { n: "Salesloft", d: "Dados ao vivo de pipeline e engajamento: email aberto, clique, interesse" },
+                    { n: "Day AI", d: "Saber tudo sobre prospects e clientes: comportamento, histórico, oportunidade" }
+                ]
+            },
+            "Finanças e pagamentos": {
+                color: "k0",
+                emoji: "💰",
+                items: [
+                    { n: "Stripe", d: "Processar pagamentos com cartão, gerar cobranças recorrentes e ver receita em tempo real", p: 1 },
+                    { n: "PayPal", d: "Acessar a plataforma PayPal: transações, saldo, pagamentos para vendedores", p: 1 },
+                    { n: "QuickBooks", d: "Finanças e contabilidade do negócio: balanço, lucro/prejuízo, imposto" },
+                    { n: "Xero", d: "Acessar relatórios financeiros do Xero: fluxo de caixa, receita, despesas" },
+                    { n: "Square", d: "Transações, vendas por produto, pagamentos e analytics de vendas" },
+                    { n: "Mercury", d: "Buscar e entender as finanças da empresa: contas, transferências, saldo" },
+                    { n: "Ramp", d: "Buscar e analisar gastos corporativos: cartão de crédito, reembolsos, aprovação" },
+                    { n: "Brex", d: "Automação financeira: cartão de crédito corporativo, gestão de despesas, benefícios" },
+                    { n: "Expensify", d: "Buscar e analisar despesas: receipt scanning, reembolso automático, relatórios" },
+                    { n: "Qonto", d: "Gerir as finanças da empresa no Qonto: contas, transações, fluxo de caixa" },
+                    { n: "Digits", d: "Acompanhar e analisar suas finanças pessoais: receita, despesa, economia" },
+                    { n: "Razorpay", d: "Assistente do painel Razorpay: pagamentos, refunds, relatórios de transações" },
+                    { n: "GoCardless", d: "Integrar pagamentos recorrentes via débito: cobrar clientes de forma automática" },
+                    { n: "Carta", d: "ERP conectado pra capital privado: cap table, investimentos, valuação" }
+                ]
+            },
+            "Dados e planilhas": {
+                color: "k1",
+                emoji: "📈",
+                items: [
+                    { n: "Airtable", d: "Trazer seus dados estruturados pro Claude: bases, tabelas, filtros e cálculos", p: 1 },
+                    { n: "Supabase", d: "Banco de dados PostgreSQL, autenticação e storage em tempo real para apps" },
+                    { n: "Google BigQuery", d: "Análises avançadas de GRANDES volumes de dados: queries SQL e machine learning" },
+                    { n: "Snowflake", d: "Data warehouse: dados estruturados e não estruturados processados rapidinho" },
+                    { n: "Databricks", d: "Servidores gerenciados de dados e IA: processamento, ML, análise em escala" },
+                    { n: "Metabase", d: "Consultar e explorar dados visualmente: tabelas, gráficos, filtros sem código" },
+                    { n: "Tableau", d: "Ver, entender e agir sobre dados: dashboards interativos, insights profundos" },
+                    { n: "Sigma", d: "Consultar, buscar e explorar dados colaborativamente com seu time" },
+                    { n: "Mixpanel", d: "Analisar e consultar dados de produto: user behavior, funnels, cohorts" },
+                    { n: "PostHog", d: "Consultar e analisar seus insights de produto: analytics, feature flags, replays" },
+                    { n: "ClickHouse", d: "Consultar seus dados no ClickHouse Cloud: queries rápidas em bilhões de linhas" },
+                    { n: "MotherDuck", d: "Respostas a partir dos seus dados via DuckDB: análises rápidas em laptop" },
+                    { n: "Hex", d: "Responder perguntas com o agente Hex: análise interativa, notebooks colaborativos" }
+                ]
+            },
+            "Sites, apps e dev": {
+                color: "k2",
+                emoji: "💻",
+                items: [
+                    { n: "Vercel", d: "Analisar, depurar e gerir deploys: ver builds, rollbacks, logs de erro", p: 1 },
+                    { n: "Netlify", d: "Criar, publicar e gerir sites estáticos: deploy automático, preview, DNS" },
+                    { n: "Replit", d: "Transformar ideias em apps e sites executáveis: code online, share url" },
+                    { n: "Lovable", d: "Construir, iterar e publicar apps full-stack: HTML, React, backend em um lugar" },
+                    { n: "v0", d: "Criar apps web full-stack com IA: prompt, gera código React pronto pra usar" },
+                    { n: "WordPress.com", d: "Gerenciar seus sites WordPress: posts, páginas, temas, plugins" },
+                    { n: "Wix", d: "Criar e gerenciar sites no Wix: drag-drop, hospedagem, domínio" },
+                    { n: "Webflow", d: "Gerenciar CMS, páginas e sites: designer visual, responsividade, animações" },
+                    { n: "Sentry", d: "Achar e depurar erros de aplicação: rastrear bugs, Stack trace, performance" },
+                    { n: "Cloudflare", d: "Criar apps com computação na edge, storage, IA: workers, KV, pages" },
+                    { n: "Railway", d: "Publicar, gerir e depurar apps: deploy de qualquer linguagem, logs, database" },
+                    { n: "Render", d: "Criar e gerir sua infraestrutura na Render: web service, database, background jobs" },
+                    { n: "Base44", d: "Criar e gerir apps low-code: formulários, workflows, integrações" },
+                    { n: "Postman", d: "Dar contexto de API pros seus agentes: documentação, examples, schemas" },
+                    { n: "Stack Overflow", d: "Acessar o conteúdo confiável do Stack Overflow: solucionar problemas de código" }
+                ]
+            },
+            "Automação": {
+                color: "k0",
+                emoji: "🤖",
+                items: [
+                    { n: "Zapier", d: "Conectar o Claude a milhares de outros apps: IFTTT, disparadores, ações", p: 1 },
+                    { n: "Make", d: "Rodar cenários e automações do Make: workflows complexos, multi-step, condições" },
+                    { n: "n8n", d: "Rodar seus fluxos de automação do n8n: self-hosted, open source, workflows poderosos" },
+                    { n: "IFTTT", d: "Conectar e automatizar mais de 1000 apps: simples, visual, sem código" },
+                    { n: "Workato", d: "Automatizar fluxos e conectar apps do negócio: enterprise, escalável, compliance" }
+                ]
+            },
+            "Suporte e atendimento": {
+                color: "k1",
+                emoji: "🎧",
+                items: [
+                    { n: "Gorgias", d: "Auditar, melhorar e agir no seu helpdesk: tickets, chat, automação de respostas" },
+                    { n: "Freshservice", d: "Gerir chamados, ativos de TI e pedidos de suporte: SLA, automação, conhecimento" },
+                    { n: "PagerDuty", d: "Gerir incidentes, serviços em produção e plantões: escalação, on-call, postmortem" },
+                    { n: "ServiceNow", d: "Automatizar fluxos corporativos: IT, RH, financeiro, compliance em um ITSM" },
+                    { n: "DevRev", d: "Buscar e atualizar a base da empresa: customer feedback, bugs, feature requests" },
+                    { n: "Pylon", d: "Buscar e gerir chamados no Pylon: análise de conversa, satisfação, automação" }
+                ]
+            },
+            "RH e recrutamento": {
+                color: "k2",
+                emoji: "👥",
+                items: [
+                    { n: "Indeed", d: "Buscar vagas no Indeed: filtrar por salário, cargo, localização", p: 1 },
+                    { n: "ZipRecruiter", d: "Busca de emprego facilitada: palavras-chave, salário, tipo de contrato" },
+                    { n: "Ashby", d: "Buscar e agir sobre dados de recrutamento: applicants, pipelines, analytics" },
+                    { n: "Workable", d: "Assistente de contratação e RH: job posting, screening, entrevistas, onboarding" },
+                    { n: "Gusto", d: "Consultar e analisar dados de RH e folha: salários, benefits, time, attendance" },
+                    { n: "Deel", d: "Gerir sua equipe global: payroll, contratos, compliance em múltiplos países" },
+                    { n: "Teamtailor", d: "Conversar com vagas, candidatos e processos: aplicações, comunicação, analytics" },
+                    { n: "Remote.com", d: "Conectar sua infraestrutura de contratação: payroll, benefits, compliance global" },
+                    { n: "Lattice", d: "Lattice é sua plataforma de gestão de pessoas: feedback, goals, performance" },
+                    { n: "Visier", d: "Insights de pessoas e produtividade: turnover, engagement, retenção" }
+                ]
+            },
+            "Jurídico": {
+                color: "k0",
+                emoji: "⚖️",
+                items: [
+                    { n: "Harvey", d: "Responder dúvidas jurídicas e pesquisar precedentes: contratos, compliance, litígio" },
+                    { n: "CoCounsel", d: "Assistente jurídico da Thomson Reuters: document review, due diligence, contracts" },
+                    { n: "LegalZoom", d: "Orientação e ferramentas jurídicas: LLC formation, wills, trademark, notary" },
+                    { n: "CourtListener", d: "Pesquisa em milhões de processos judiciais: precedentes, decisões, jurisprudência" },
+                    { n: "Everlaw", d: "Buscar e explorar sua base de documentos no Everlaw: litigation, discovery, analytics" }
+                ]
+            },
+            "Pesquisa e ciência": {
+                color: "k1",
+                emoji: "🔬",
+                items: [
+                    { n: "PubMed", d: "Buscar literatura biomédica e científica: artigos peer-reviewed, citações" },
+                    { n: "Consensus", d: "Explorar pesquisa científica com IA: abstract, full text, citações cruzadas" },
+                    { n: "Elicit", d: "Buscar e analisar artigos científicos: reviews, meta-analysis, dados extraídos" },
+                    { n: "Wolfram", d: "Cálculo e conhecimento precisos em tempo real: wolfram language, curated data" },
+                    { n: "Scholar Gateway", d: "Reforçar respostas com pesquisa acadêmica: papers, citations, evidence" },
+                    { n: "ClinicalTrials", d: "Acessar dados de estudos clínicos: fases, resultados, localizações de trials" },
+                    { n: "Scite", d: "Respostas baseadas em evidência científica: paper citações, suporte/contraste" },
+                    { n: "alphaXiv", d: "Busca e leitura de preprints do arXiv: pesquisa antes de publicação official" }
+                ]
+            },
+            "Formulários": {
+                color: "k2",
+                emoji: "📋",
+                items: [
+                    { n: "Typeform", d: "Criar formulários bonitos e conversacionais, analisar respostas com relatórios", p: 1 },
+                    { n: "Jotform", d: "Criar formulários sem código, ver os envios em tempo real, integração com outros apps" },
+                    { n: "SurveyMonkey", d: "Criar pesquisas e analisar resultados: múltipla escolha, rating scale, texto livre" },
+                    { n: "Tally", d: "Criar formulários bonitos e minimalistas: grátis, sem limite, sem branding" }
+                ]
+            },
+            "Documentos e assinatura": {
+                color: "k0",
+                emoji: "✍️",
+                items: [
+                    { n: "DocuSign", d: "Gestão e assinatura eletrônica de contratos: templates, automação, compliance", p: 1 },
+                    { n: "PandaDoc", d: "Criar, enviar, assinar e acompanhar documentos: templates, e-signature, analytics" },
+                    { n: "SignNow", d: "Automatizar fluxos de assinatura eletrônica: forms, workflows, audit trail" },
+                    { n: "Lumin", d: "Gerir documentos PDFs e converter Markdown em PDF: annotations, signing, sharing" }
+                ]
+            },
+            "Viagem": {
+                color: "k1",
+                emoji: "✈️",
+                items: [
+                    { n: "Booking.com", d: "Achar hotéis, casas e hospedagens: filtrar por preço, review, localização", p: 1 },
+                    { n: "Expedia", d: "Planejar viagens completas: voos, hotéis, carros, pacotes com desconto" },
+                    { n: "Kiwi.com", d: "Buscar e comparar voos internacionais: rotas, paradas, preços" },
+                    { n: "Tripadvisor", d: "Achar o hotel ideal pelas avaliações: fotos, reviews, mapa, preço comparado" },
+                    { n: "Trivago", d: "Comparar preços de hotéis em múltiplas plataformas de uma vez" },
+                    { n: "Turkish Airlines", d: "Buscar voos e gerir reservas: check-in, meu voo, milhas" },
+                    { n: "Viator", d: "Reservar passeios e experiências locais: tours, excursões, atividades" },
+                    { n: "Otto Travel", d: "Planejar, reservar e gerir viagem corporativa: política, aprovação, despesa" },
+                    { n: "Ryanair", d: "Buscar voos low-cost e gerir reservas: assentos, bagagem, boarding" },
+                    { n: "lastminute.com", d: "Buscar voos, pacotes de férias e hotéis com desconto: deals últimas horas" }
+                ]
+            },
+            "Comida e serviços locais": {
+                color: "k2",
+                emoji: "🍕",
+                items: [
+                    { n: "Uber", d: "Estimar preço e tempo de corrida: UberX, Uber Eats, Uber Pet" },
+                    { n: "Uber Eats", d: "Explorar restaurantes e pratos: buscar por tipo de comida, avaliação, entrega" },
+                    { n: "Instacart", d: "Mercado entregue rápido: supermercado, farmácia, bebidas em poucos minutos" },
+                    { n: "Zomato", d: "Pedir comida e delivery: buscar por cozinha, filtrar por preço, acompanhar pedido" },
+                    { n: "Glovo", d: "Qualquer coisa entregue em minutos: comida, pharmacy, groceries, shops" },
+                    { n: "Resy", d: "Achar e reservar restaurantes: mesa disponível, horário, no-show penalties" },
+                    { n: "Taskrabbit", d: "Achar e contratar profissionais locais: limpeza, mudança, manutenção, ajuda" },
+                    { n: "Thumbtack", d: "Achar e contratar profissionais: encanador, eletricista, pintor, freelancer" },
+                    { n: "AllTrails", d: "Achar sua próxima trilha: dificuldade, distância, avaliação, fotos" }
+                ]
+            },
+            "Música e lazer": {
+                color: "k0",
+                emoji: "🎵",
+                items: [
+                    { n: "Spotify", d: "Recomendações e playlists de música: descobrir novos artistas, podcasts", p: 1 },
+                    { n: "Audible", d: "Recomendações e prévias de audiolivros: ficção, não-ficção, self-help" },
+                    { n: "Splice", d: "Buscar sons e loops musicais: samples, presets, construir packs próprios" },
+                    { n: "StubHub", d: "Achar ingressos de eventos: shows, esportes, teatro, preços dinâmicos" },
+                    { n: "Strava", d: "Analisar e explorar seus treinos: corrida, ciclismo, segmentos, amigos" },
+                    { n: "Melon", d: "Ver paradas musicais e recomendações: K-pop, charts, tendências musicais" }
+                ]
+            },
+            "Segurança": {
+                color: "k1",
+                emoji: "🔒",
+                items: [
+                    { n: "Malwarebytes", d: "Checar links, telefones e emails contra golpe e phishing: proteção em tempo real" },
+                    { n: "Norton", d: "Verificar golpes de web e email: antivírus, VPN, gerenciador de senha" },
+                    { n: "Have I Been Pwned", d: "Checar se seu email vazou em algum ataque: breach notifications, passwords" }
+                ]
+            },
+            "Mapas e clima": {
+                color: "k2",
+                emoji: "🗺️",
+                items: [
+                    { n: "TomTom Maps", d: "Mapas, rotas, trânsito em tempo real e localização: offline maps, traffic" },
+                    { n: "Felt Maps", d: "Mapear e analisar dados geográficos: mapa customizado, colaborativo, shapes" }
+                ]
+            },
+            "Pesquisa na web": {
+                color: "k0",
+                emoji: "🔍",
+                items: [
+                    { n: "Exa", d: "Busca na web e em documentação de código: semantic search, papers, blogs", p: 1 },
+                    { n: "Tavily", d: "Conectar seus agentes de IA à web: search results, news, real-time data" },
+                    { n: "Firecrawl", d: "Buscar na web ao vivo e em repositórios: scraping, web data extraction" },
+                    { n: "Nimble", d: "Busca e extração web em tempo real: scraping, parser, structured data" }
+                ]
+            },
+            "Tradução": {
+                color: "k1",
+                emoji: "🌐",
+                items: [
+                    { n: "DeepL", d: "Traduzir texto e documento mantendo o estilo: idiomas, contexto, nuances", p: 1 }
+                ]
+            },
+            "E-commerce": {
+                color: "k2",
+                emoji: "🛒",
+                items: [
+                    { n: "Shopify", d: "Criar, gerir e analisar sua loja Shopify: produtos, pedidos, pagamentos, clientes", p: 1 },
+                    { n: "Helium 10", d: "Acessar seus dados de vendas no Helium 10: keywords, competition, product analytics" }
+                ]
+            },
+            "Educação": {
+                color: "k0",
+                emoji: "🎓",
+                items: [
+                    { n: "Udemy Business", d: "Buscar conteúdo de capacitação: cursos, certificações, learning paths corporativo" },
+                    { n: "Coursera", d: "Transformar prompts e ideias em aprendizado ativo: cursos, graus, certificados" },
+                    { n: "O'Reilly", d: "Descobrir conteúdo técnico de aprendizado: livros, cursos, labs práticos" }
+                ]
+            }
+        };
+
+        const dir = document.getElementById('dir');
+        const secs = [];
+
+        Object.entries(dados).forEach(([cat, data]) => {
+            const sec = document.createElement('div');
+            sec.className = 'cat-card';
+            sec.setAttribute('data-c', cat);
+
+            const head = document.createElement('div');
+            head.className = `cat-header ${data.color}`;
+            
+            const icon = document.createElement('div');
+            icon.className = 'cat-icon';
+            icon.textContent = data.emoji;
+            
+            const info = document.createElement('div');
+            info.className = 'cat-info';
+            
+            const name = document.createElement('div');
+            name.className = 'cat-name';
+            name.textContent = cat;
+            
+            const badge = document.createElement('div');
+            badge.className = 'cat-badge';
+            badge.textContent = `${data.items.length} conectores`;
+            
+            info.appendChild(name);
+            info.appendChild(badge);
+            
+            const toggle = document.createElement('div');
+            toggle.className = 'cat-toggle';
+            toggle.textContent = '▶';
+            
+            head.appendChild(icon);
+            head.appendChild(info);
+            head.appendChild(toggle);
+            
+            head.addEventListener('click', () => sec.classList.toggle('open'));
+
+            const content = document.createElement('div');
+            content.className = 'cat-content';
+
+            const list = document.createElement('div');
+            list.className = 'conectores-list';
+
+            data.items.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = `conector ${data.color} visible`;
+                card.dataset.s = (item.n + ' ' + item.d).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+                const nome = document.createElement('div');
+                nome.className = 'conector-nome';
+                
+                const nomeWrapper = document.createElement('div');
+                nomeWrapper.style.display = 'flex';
+                nomeWrapper.style.alignItems = 'center';
+                nomeWrapper.style.gap = '8px';
+                nomeWrapper.style.flex = '1';
+                
+                const nomeText = document.createElement('span');
+                nomeText.textContent = item.n;
+                nomeWrapper.appendChild(nomeText);
+                
+                const linksDiv = document.createElement('div');
+                linksDiv.className = 'conector-links';
+                
+                if (links[item.n]) {
+                    const link = document.createElement('a');
+                    link.className = 'link-btn';
+                    link.href = links[item.n];
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.textContent = '🔗';
+                    link.title = 'Acessar site';
+                    linksDiv.appendChild(link);
+                }
+                
+                nomeWrapper.appendChild(linksDiv);
+                nome.appendChild(nomeWrapper);
+                
+                if (item.p) {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge-pop';
+                    badge.textContent = 'Popular';
+                    nome.appendChild(badge);
+                }
+
+                const desc = document.createElement('div');
+                desc.className = 'conector-desc';
+                desc.textContent = item.d;
+
+                card.appendChild(nome);
+                card.appendChild(desc);
+                list.appendChild(card);
+            });
+
+            content.appendChild(list);
+            sec.appendChild(head);
+            sec.appendChild(content);
+            dir.appendChild(sec);
+            secs.push(sec);
+        });
+
+        const countEl = document.getElementById('count');
+        const TOTAL = 206;
+        const NCAT = 28;
+
+        function norm(s) {
+            return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        }
+
+        const q = document.getElementById('q');
+        q.addEventListener('input', function() {
+            const v = norm(q.value.trim());
+            let total = 0;
+            let firstVisibleSec = null;
+            
+            secs.forEach(function(sec) {
+                const cards = sec.querySelectorAll('.conector');
+                let vis = 0;
+                
+                for (let i = 0; i < cards.length; i++) {
+                    const m = !v || cards[i].dataset.s.indexOf(v) > -1;
+                    if (m) {
+                        cards[i].classList.add('visible');
+                        vis++;
+                    } else {
+                        cards[i].classList.remove('visible');
+                    }
+                }
+                
+                if (v) {
+                    if (vis > 0) {
+                        sec.classList.remove('hidden');
+                        sec.classList.add('open');
+                        if (!firstVisibleSec) firstVisibleSec = sec;
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                } else {
+                    sec.classList.remove('hidden', 'open');
+                }
+                total += vis;
+            });
+            
+            if (v && firstVisibleSec) {
+                setTimeout(() => {
+                    firstVisibleSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 100);
+            }
+            
+            document.getElementById('empty').style.display = (v && total === 0) ? 'block' : 'none';
+            if (v) {
+                countEl.textContent = total + ' encontrado' + (total !== 1 ? 's' : '');
+            } else {
+                countEl.textContent = TOTAL + ' conectores em ' + NCAT + ' categorias';
+            }
+        });
+
+        const tg = document.getElementById('toggle');
+        let open = false;
+        tg.addEventListener('click', function() {
+            open = !open;
+            secs.forEach(function(s) {
+                s.classList.remove('hidden');
+                s.classList.toggle('open', open);
+            });
+            tg.textContent = open ? 'Fechar tudo' : 'Abrir tudo';
+        });
+    </script>
+</body>
+</html>
